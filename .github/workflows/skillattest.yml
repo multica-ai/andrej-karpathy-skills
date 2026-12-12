@@ -1,0 +1,39 @@
+# SkillAttest: security scan for the agent skills in this repository.
+#
+# It checks every skill for prompt injection, leaked secrets, dangerous shell
+# commands and similar problems, and fails only on high or critical findings.
+#
+# Read-only: the job can only read the checkout. It has no write access, no
+# id-token, uses no secrets, and uploads nothing outside GitHub. Results are in the
+# job log and a report artifact.
+#
+# Both actions are pinned to full commit SHAs:
+#   actions/checkout          v7.0.1
+#   SaqibMehdi123/SkillAttest v0.5.2
+#
+# Optional, later: a signed certificate for your releases needs one more job
+# with 'id-token: write' on pushes to main. See
+# https://github.com/SaqibMehdi123/SkillAttest#github-action
+name: SkillAttest
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  scan:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: SaqibMehdi123/SkillAttest@bd4ee79be0e11e9685d886f89a48b7b7f49a0919  # v0.5.2
+        with:
+          path: .
+          fail-on: high
+          upload-sarif: 'false'
