@@ -125,6 +125,15 @@ echo "" >> CLAUDE.md
 curl https://raw.githubusercontent.com/forrestchang/andrej-karpathy-skills/main/CLAUDE.md >> CLAUDE.md
 ```
 
+**Option C: Kimi Code Plugin**
+
+From Kimi Code, install straight from this repository:
+```
+/plugins install https://github.com/multica-ai/andrej-karpathy-skills
+```
+
+Then run `/reload` or start a new session. The manifest at [`.kimi-plugin/plugin.json`](.kimi-plugin/plugin.json) loads `CLAUDE.md` into the system prompt for every session and registers the skill as `/skill:andrej-karpathy-skills:karpathy-guidelines`. For a local checkout, use `/plugins install /path/to/andrej-karpathy-skills`. Run `/plugins info andrej-karpathy-skills` to inspect the manifest and its diagnostics.
+
 ## Using with Cursor
 
 This repository includes a committed Cursor project rule ([`.cursor/rules/karpathy-guidelines.mdc`](.cursor/rules/karpathy-guidelines.mdc)) so the same guidelines apply when you open the project in Cursor. See **[CURSOR.md](CURSOR.md)** for setup, using the rule in other projects, and how this relates to Claude Code.
