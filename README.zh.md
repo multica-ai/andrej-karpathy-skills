@@ -125,6 +125,15 @@ echo "" >> CLAUDE.md
 curl https://raw.githubusercontent.com/forrestchang/andrej-karpathy-skills/main/CLAUDE.md >> CLAUDE.md
 ```
 
+**选项 C：Kimi Code 插件**
+
+在 Kimi Code 中直接从本仓库安装：
+```
+/plugins install https://github.com/multica-ai/andrej-karpathy-skills
+```
+
+然后执行 `/reload` 或开启新会话。清单文件 [`.kimi-plugin/plugin.json`](.kimi-plugin/plugin.json) 会把 `CLAUDE.md` 注入每个会话的系统提示词，并注册 skill `/skill:andrej-karpathy-skills:karpathy-guidelines`。本地仓库可用 `/plugins install /path/to/andrej-karpathy-skills` 安装，用 `/plugins info andrej-karpathy-skills` 查看清单与诊断信息。
+
 ## 在 Cursor 中使用
 
 本仓库包含一个已提交的 Cursor 项目规则 ([`.cursor/rules/karpathy-guidelines.mdc`](.cursor/rules/karpathy-guidelines.mdc))，因此在 Cursor 中打开项目时同样适用这些指南。详情请参见 **[CURSOR.md](CURSOR.md)**，包括如何在其他项目中使用该规则，以及它与 Claude Code 的关系。

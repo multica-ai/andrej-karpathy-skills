@@ -1,0 +1,20 @@
+{
+  "name": "andrej-karpathy-skills",
+  "version": "1.0.0",
+  "description": "Behavioral guidelines to reduce common LLM coding mistakes, derived from Andrej Karpathy's observations on LLM coding pitfalls",
+  "keywords": ["guidelines", "best-practices", "coding", "karpathy"],
+  "author": {
+    "name": "forrestchang"
+  },
+  "homepage": "https://github.com/multica-ai/andrej-karpathy-skills",
+  "license": "MIT",
+  "skills": "./skills/",
+  "systemPromptPath": "./CLAUDE.md",
+  "interface": {
+    "displayName": "Karpathy Guidelines",
+    "shortDescription": "Think before coding, simplicity first, surgical changes, goal-driven execution.",
+    "longDescription": "Four behavioral principles that keep coding agents from making silent assumptions, overcomplicating code, making unrelated edits, and stopping before verification.",
+    "developerName": "forrestchang",
+    "websiteURL": "https://github.com/multica-ai/andrej-karpathy-skills"
+  }
+}
