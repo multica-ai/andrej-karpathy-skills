@@ -1,0 +1,88 @@
+# SkillAttest: static security scan of the agent skills in this repository.
+#
+# Static only: the scan reads files and never runs code from them. It does not
+# use the SkillAttest action, change runner settings or run skill tests.
+#
+# Read-only: the job can only read the checkout. No write access, no id-token,
+# no secrets, nothing uploaded. Results are in the job log and job summary.
+#
+# Pinned: actions/checkout by commit SHA; SkillAttest 0.10.0 from PyPI by
+# wheel hash, without dependencies (the static scan needs none).
+#
+# The job fails if an input is missing, if nothing is found to scan, or on a
+# high or critical finding. The job summary lists every skill that was checked.
+name: SkillAttest
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  scan:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Install SkillAttest 0.10.0 (hash-pinned, no dependencies)
+        run: |
+          python3 -m venv "$RUNNER_TEMP/skillattest"
+          echo "skillattest==0.10.0 --hash=sha256:c7d5b1111de521b21471e43d5188fc8bac492cc2d20506f2c3091c1ce50669b0" > "$RUNNER_TEMP/skillattest.txt"
+          "$RUNNER_TEMP/skillattest/bin/pip" install --quiet --no-deps --only-binary :all: --require-hashes -r "$RUNNER_TEMP/skillattest.txt"
+          "$RUNNER_TEMP/skillattest/bin/skillattest" --version
+
+      - name: Scan skills
+        env:
+          INPUTS: |
+            .
+        run: |
+          status=0
+          echo "| Input | Skill | Format | Findings | Result |" >> "$GITHUB_STEP_SUMMARY"
+          echo "| --- | --- | --- | --- | --- |" >> "$GITHUB_STEP_SUMMARY"
+          while IFS= read -r input; do
+            [ -n "$input" ] || continue
+            if [ ! -e "$input" ]; then
+              echo "::error::expected input is missing: $input"
+              echo "| \`$input\` | - | - | - | MISSING |" >> "$GITHUB_STEP_SUMMARY"
+              status=1
+              continue
+            fi
+            report="$RUNNER_TEMP/scan-$(echo "$input" | tr '/.' '__').json"
+            code=0
+            "$RUNNER_TEMP/skillattest/bin/skillattest" scan "$input" --fail-on high --json > "$report" < /dev/null || code=$?
+            python3 - "$input" "$report" "$code" >> "$GITHUB_STEP_SUMMARY" <<'PY' || status=1
+          import json, os, sys
+          path, report, code = sys.argv[1], sys.argv[2], int(sys.argv[3])
+          try:
+              data = json.load(open(report, encoding="utf-8"))
+          except (OSError, ValueError):
+              print(f"::error::could not read the scan report for {path} (exit {code})", file=sys.stderr)
+              print(f"| `{path}` | - | - | - | ERROR |")
+              sys.exit(1)
+          units = data.get("units") or []
+          if not units:
+              print(f"::error::nothing was scanned at {path}", file=sys.stderr)
+              print(f"| `{path}` | - | - | - | NOTHING SCANNED |")
+              sys.exit(1)
+          for u in units:
+              where = os.path.relpath(u.get("unit_path") or path)
+              blocking = [f for f in u["findings"] if f.get("severity") in ("high", "critical")]
+              print(f"scanned {where}: {u['unit']} ({u['format']}), {len(u['findings'])} finding(s)", file=sys.stderr)
+              for f in u["findings"]:
+                  loc = f"{f.get('file')}:{f['line']}" if f.get("line") else f"{f.get('file')}"
+                  print(f"  [{f.get('severity')}] {f.get('rule_id')} {loc} {f.get('title')}", file=sys.stderr)
+              print(f"| `{where}` | {u['unit']} | {u['format']} | {len(u['findings'])} | {'FAIL' if blocking else 'PASS'} |")
+          ok = code == 0 and data.get("passed") is True
+          if not ok:
+              print(f"::error::SkillAttest found high or critical problems at {path} (exit {code})", file=sys.stderr)
+          sys.exit(0 if ok else 1)
+          PY
+          done <<< "$INPUTS"
+          exit "$status"
