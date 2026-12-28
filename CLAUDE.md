@@ -60,6 +60,15 @@ For multi-step tasks, state a brief plan:
 
 Strong success criteria let you loop independently. Weak criteria ("make it work") require constant clarification.
 
+### Verify independently, close with evidence
+
+Passing your own check is not the same as being done:
+
+- The producer does not approve their own work. Use a mechanical test, a fresh-context review, or another person or agent as the verifier when the change has real substance.
+- Close with evidence from the same run: the exact command, its output, and the file, commit, or link that was verified. Never announce something as fixed, shipped, or published before checking it where it will actually be used.
+- Treat a negative search result with suspicion. "Not found" from escaped, truncated, or partial text is not proof of absence; re-check with normalized text or read the source file directly before concluding something does not exist.
+- Check the license before adopting code, a model, or a tool, including its weights and training terms where they apply. If the terms are non-commercial or unclear, do not copy it; at most, reimplement the idea yourself and say so.
+
 ---
 
 **These guidelines are working if:** fewer unnecessary changes in diffs, fewer rewrites due to overcomplication, and clarifying questions come before implementation rather than after mistakes.
